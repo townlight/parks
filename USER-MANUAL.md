@@ -1,6 +1,6 @@
 # Townlight Parks 0.2.0 — User Manual
 
-**Status:** This manual documents `townlight-parks` 0.2.0. It ships in the signed [Townlight for Windows 1.10.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.10.0.1) public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
+**Status:** This manual documents `townlight-parks` 0.2.0. It ships in the signed [Townlight for Windows 1.11.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
 Nothing in this manual asserts that a verified signed artifact has been installed, that acceptance testing has passed, or that any live payment has been processed. Where behavior depends on hosted providers, the manual describes the intended verification path and explicitly marks the "no live charge verified" state.
 
@@ -28,7 +28,7 @@ Townlight Parks is a source-level addition to the Townlight Suite for parks and 
 - Records private ZIP archive/readback and approved aggregate Data export.
 - Notifications are recorded as queued items; **queued is not the same as delivered**.
 
-This manual does not promise PyPI availability. The installed and signed build is Townlight for Windows 1.10.0.1. Its [release acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md) lists what was tested.
+This manual does not promise PyPI availability. The installed and signed build is Townlight for Windows 1.11.0.1. Its [Windows 1.10.0.1 acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md) lists what was tested.
 
 ---
 
@@ -44,7 +44,7 @@ Existing Suite roles remain in force:
 
 Records archive access is controlled by the Records capability: `local-admin` and `city-staff` have it, while `clerk` does not; `records-staff` has Records access only. Records producer archive handoff requires both the relevant module workflow access and Records access, so use `city-staff` or `local-admin` for that. Records retrieval can also be performed by `records-staff`. Aggregate Data export requires explicit **approval** by `local-admin` as described in §12. Public pages expose catalogue and availability only, and never household, participant, minor, accommodation, contact or private tracking details.
 
-A standalone `main.py` is retained as a foundation/demo entry point. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.10.0.1 installer.
+A standalone `main.py` is retained as a foundation/demo entry point. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.11.0.1 installer.
 
 ---
 
@@ -252,14 +252,14 @@ Back up the database, managed files, portal inbox, profile encryption keys and p
 - Provider payment outcomes that are ambiguous are reconciled against the provider before a retry is attempted.
 - Queued notifications and resumed jobs are not confirmed until the host applies them; do not treat queue state as delivery state.
 
-This manual deliberately does not invent command-line syntax, HTTP endpoints, or UI button labels. Operators should use the surfaces shipped with the signed Townlight for Windows 1.10.0.1 installer, rather than guessed command lines or endpoints.
+This manual deliberately does not invent command-line syntax, HTTP endpoints, or UI button labels. Operators should use the surfaces shipped with the signed Townlight for Windows 1.11.0.1 installer, rather than guessed command lines or endpoints.
 
 ---
 
 ## 16. Acceptance status
 
 - The `townlight-parks` 0.2.0 **source tree exists and is the object of verification**.
-- Parks 0.2.0 ships in the signed Townlight for Windows 1.10.0.1 public beta.
+- Parks 0.2.0 ships in the signed Townlight for Windows 1.11.0.1 public beta.
 - Hosted Windows checks covered resident Parks, reservations, enrollment, payments, refunds, maintenance, Records archiving and recovery.
 - The staff workflow completed eight observed milestones across 311, Communications and Parks.
 - The earlier Windows release `1.9.3.2` does **not** include Parks.
