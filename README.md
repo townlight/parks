@@ -44,4 +44,4 @@ Back up the database, managed files, portal inbox, profile encryption keys and p
 - [Architecture notes](docs/architecture.md)
 - [Landing page](docs/index.html)
 
-Licensing remains as existing: code under AGPL-3.0-only with the existing public-institution exception; documentation under CC BY. See `LICENSE-CODE` and `LICENSE-DOCS`.
+Licensing: code under Apache-2.0; documentation under CC BY 4.0. See `LICENSE-CODE` and `LICENSE-DOCS`.
