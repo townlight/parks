@@ -1,5 +1,7 @@
 # Changelog
 
+Releases already published keep the license they shipped with (AGPL-3.0-only). New versions are Apache-2.0 for code and CC BY 4.0 for documents.
+
 ## [0.2.0] - Unreleased
 
 ### Added
