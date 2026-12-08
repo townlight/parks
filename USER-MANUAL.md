@@ -6,7 +6,7 @@ Nothing in this manual asserts that a verified signed artifact has been installe
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
-- Core target: `townlight-core==1.3.0.dev2`
+- Core target: `townlight-core==1.3.0.dev3`
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 

@@ -50,6 +50,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
-      - run: python -m pip install "git+https://github.com/townlight/core.git@2f6ba9be4a95e3772dc47a3682ac780c5283b626"
+      - run: python -m pip install "git+https://github.com/townlight/core.git@1df4f23a6b5a548049374fe2a11f7573cb9c663a"
       - run: python -m pip install -e ".[dev]"
       - run: bash scripts/verify-release.sh

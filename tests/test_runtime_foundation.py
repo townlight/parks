@@ -20,7 +20,7 @@ def test_health_reports_townlight_core_pin():
         "status": "ok",
         "service": "townlight_parks",
         "version": "0.2.0",
-        "townlight_core_version": "1.3.0.dev2",
+        "townlight_core_version": "1.3.0.dev3",
     }
 
 
@@ -28,7 +28,7 @@ def test_public_ui_contains_version_boundaries_and_dependency():
     text = client.get("/townlight_parks").text
     assert "Townlight Parks v0.2.0" in text
     assert "No payments" in text
-    assert "townlight_core==1.3.0.dev2" in text
+    assert "townlight_core==1.3.0.dev3" in text
 
 
 def test_api_endpoints_return_deterministic_payloads():
