@@ -41,7 +41,7 @@ def render_public_lookup_page() -> str:
   <section class="panel">
     <h2>Architecture</h2>
     <p><strong>Resident or staff question</strong> -> Townlight Parks deterministic API -> Townlight Core foundation. Registration and Townlight 311 adapters are future read-only or handoff designs, not v0.2.0 write paths.</p>
-    <p>Dependency: <code>townlight_core==1.3.0.dev2</code>. Repo: <a href="https://github.com/townlight/parks">CivicSuite/townlight_parks</a>.</p>
+    <p>Dependency: <code>townlight_core==1.3.0.dev3</code>. Repo: <a href="https://github.com/townlight/parks">CivicSuite/townlight_parks</a>.</p>
   </section>
 </main>
 </body>

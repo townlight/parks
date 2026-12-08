@@ -36,7 +36,7 @@ def main() -> int:
                 name = module.split(".")[1]
                 if name in PLACEHOLDERS:
                     failures.append(
-                        f"{path}: townlight_core.{name} is a placeholder package in v1.3.0.dev2. "
+                        f"{path}: townlight_core.{name} is a placeholder package in v1.3.0.dev3. "
                         "Do not import from it."
                     )
     if failures:

@@ -1,6 +1,6 @@
 # Townlight Parks 0.2.0
 
-**Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.11.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev2`.
+**Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.11.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev3`.
 
 In the [Windows 1.10.0.1 acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md): Hosted Windows checks covered resident Parks, reservations, enrollment, payments, refunds, maintenance, Records archiving and recovery. The staff workflow completed eight observed milestones across 311, Communications and Parks. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
@@ -27,8 +27,8 @@ A standalone `main.py` is retained as a foundation/demo entry point. It is **not
 ## Source installation and migrations
 
 - Target: Windows, Python `>=3.11`.
-- Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target: `townlight-core==1.3.0.dev2`.
-- For development, install Core from the pinned `townlight/core` git commit `2f6ba9be4a95e3772dc47a3682ac780c5283b626`. The `townlight-core==1.3.0.dev2` package requirement is not a promise of PyPI availability.
+- Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target: `townlight-core==1.3.0.dev3`.
+- For development, install Core from the pinned `townlight/core` git commit `1df4f23a6b5a548049374fe2a11f7573cb9c663a`. The `townlight-core==1.3.0.dev3` package requirement is not a promise of PyPI availability.
 - Database schema: `townlight_parks`. Production bootstrap is `False`; tables are created only through explicit, programmatic migrations (`migrations.upgrade(engine)`, then `migrations.assert_ready(engine)` via the package migrations module). Parks 0.2.0 does not add a migration CLI.
 - Configure database credentials and hosted payment secrets outside source control. Do not place secrets or card details in configuration files, logs or the repository.
 
