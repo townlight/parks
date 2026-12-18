@@ -53,3 +53,22 @@ jobs:
       - run: python -m pip install "git+https://github.com/townlight/core.git@1df4f23a6b5a548049374fe2a11f7573cb9c663a"
       - run: python -m pip install -e ".[dev]"
       - run: bash scripts/verify-release.sh
+
+  verify-linux:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - name: Build and install exact candidate Core
+        run: |
+          python -m pip install build
+          python scripts/install-core-candidate.py
+      - name: Install package
+        run: python -m pip install -e ".[dev]"
+      - name: Assert candidate Core version
+        run: python -c "import townlight_core; assert townlight_core.__version__ == '1.3.0.dev3', townlight_core.__version__"
+      - name: Run release gate
+        run: bash scripts/verify-release.sh
