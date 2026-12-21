@@ -50,7 +50,7 @@ Existing Suite roles remain in force:
 
 Records archive access is controlled by the Records capability: `local-admin` and `city-staff` have it, while `clerk` does not; `records-staff` has Records access only. Records producer archive handoff requires both the relevant module workflow access and Records access, so use `city-staff` or `local-admin` for that. Records retrieval can also be performed by `records-staff`. Aggregate Data export requires explicit **approval** by `local-admin` as described in §12. Public pages expose catalogue and availability only, and never household, participant, minor, accommodation, contact or private tracking details.
 
-A standalone `main.py` is retained as a foundation/demo entry point. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.1 installer.
+A separate development-only demonstration entry point is retained as a foundation. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.1 installer.
 
 ---
 
@@ -234,7 +234,7 @@ The Suite combines TypeScript staff surfaces with a Python runtime, resident por
 
 ### 14.2 Migrations
 
-Production bootstrap is `False`. Tables are created only through explicit, programmatic migrations invoked from the package migrations module: `migrations.upgrade(engine)` followed by `migrations.assert_ready(engine)`. Parks 0.2.0 does **not** add a migration CLI, and this manual does not invent command-line syntax for migrations. Operators should call the migrations module from their own deployment code and rely on `assert_ready` to fail closed if the schema is not ready.
+Production bootstrap is `False`. Tables are created only through explicit, programmatic migrations invoked from the package migrations module. Parks 0.2.0 does **not** add a migration CLI, and this manual does not invent command-line syntax for migrations. Operators should call the migrations module from their own deployment code and rely on its readiness check to fail closed if the schema is not ready.
 
 ### 14.3 Encrypted keys and portal CSRF
 

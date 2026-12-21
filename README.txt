@@ -28,14 +28,14 @@ Parks adds a real parks and recreation workflow to the Townlight Suite source:
 
 This is part of the Townlight Suite: TypeScript staff surfaces plus Python runtime, resident portal and encrypted command handling. Existing roles remain `local-admin`, `city-staff` and `clerk`; Records archive permission is separate. Parks reuses the shared command/session proof and allocation-receipt approach used by 311 and Communications.
 
-A standalone `main.py` is retained as a foundation/demo entry point. It is **not** the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.1 installer.
+A separate development-only demonstration entry point is retained as a foundation. It is **not** the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.1 installer.
 
 ## Source installation and migrations
 
 - Target: Windows, Python `>=3.11`.
 - Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target: `townlight-core==1.3.0.dev4`.
 - For development, install Core from the `townlight/core` `v1.3.0.dev4` release tag: `python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@v1.3.0.dev4"`. The `townlight-core==1.3.0.dev4` package requirement is not a promise of PyPI availability.
-- Database schema: `townlight_parks`. Production bootstrap is `False`; tables are created only through explicit, programmatic migrations (`migrations.upgrade(engine)`, then `migrations.assert_ready(engine)` via the package migrations module). Parks 0.2.0 does not add a migration CLI.
+- Database schema: `townlight_parks`. Production bootstrap is `False`; tables are created only through explicit, programmatic migrations (through the package migrations module). Parks 0.2.0 does not add a migration CLI.
 - Configure database credentials and hosted payment secrets outside source control. Do not place secrets or card details in configuration files, logs or the repository.
 
 ## Privacy, concurrency and recovery
