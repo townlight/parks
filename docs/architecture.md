@@ -1,6 +1,6 @@
 # Townlight Parks 0.2.0 — Architecture Notes (Source Integration Candidate)
 
-**Status:** These notes describe the `townlight-parks` 0.2.0 **source integration candidate** (`import townlight_parks`) against Townlight Core `1.3.0.dev4`. They do **not** assert an installed build, a signed installer, a download, or production acceptance. The existing public Windows release `1.9.3.2` does **not** include Parks, and the final signed combined Suite candidate remains pending.
+**Status:** These notes describe `townlight-parks` 0.2.0 (`import townlight_parks`) against Townlight Core `1.3.0.dev4`. Townlight Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.1 public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
 ![Townlight Parks 0.2.0 architecture](architecture-townlight-parks.svg)
 
@@ -104,7 +104,7 @@ Parks reuses the Suite's shared command proof and allocation-receipt pattern use
 - Staff commands pass shared host role checks (`local-admin`, `city-staff`, `clerk`); Records archive access is gated by a separate permission and is not implied by any staff role.
 - The inbox is encrypted at rest and carries durable command identities, so a retried submission does not create a second booking, enrollment, payment, refund, attendance record or maintenance request.
 - A command is not confirmed until the host applies it. Queue state alone is not evidence of completion, delivery or settlement.
-- Command dispatch uses the Suite's fixed native command set; this candidate adds no new protocol, endpoint family or transport.
+- Command dispatch uses the Suite's fixed native command set; this module adds no new protocol, endpoint family or transport.
 
 ---
 
@@ -132,7 +132,7 @@ Attendance check-in is idempotent per attendee and session.
 All monetary values are integer cents with an explicit currency.
 
 - **Offline payments and refunds** are appended to the private ledger with staff actor and reference. History is append-only; corrections are made with opposite entries.
-- **Optional hosted Stripe Checkout** is a when-configured adapter. In this source candidate no Stripe account is configured and **no live charge has been verified**. When configured, the host creates a Checkout session for a specific obligation, and after the resident completes Checkout the host retrieves the provider transaction and verifies transaction identity, amount, currency and obligation identity against its own records before any ledger entry is appended.
+- **Optional hosted Stripe Checkout** is a when-configured adapter. In version 0.2.0 no Stripe account is configured and **no live charge has been verified**. When configured, the host creates a Checkout session for a specific obligation, and after the resident completes Checkout the host retrieves the provider transaction and verifies transaction identity, amount, currency and obligation identity against its own records before any ledger entry is appended.
 - Provider return URLs are not payment proof. A cancelled or interrupted return is not evidence of payment. Card data does not enter Townlight; only provider identifiers and verified amounts are stored.
 - Ambiguous provider outcomes are reconciled before retry. Payment intents and refund intents persist across restart, and a resumed intent is not treated as settled until the host re-verifies with the provider.
 
@@ -172,7 +172,7 @@ Notifications are written to an outbox as queued items. **Queued is not delivere
 
 ## 12. Migrations and bootstrap
 
-Production bootstrap is `False`. There are no auto-created tables and no migration CLI in this candidate.
+Production bootstrap is `False`. There are no auto-created tables and no migration CLI in version 0.2.0.
 
 Schema readiness is achieved programmatically through the package migrations module: `migrations.upgrade(engine)` followed by `migrations.assert_ready(engine)`. Deployment code is expected to call those entry points from its own procedure; `assert_ready` fails closed if the schema is not ready. This document does not invent command-line syntax, endpoints or provider APIs.
 
@@ -188,7 +188,7 @@ A standalone `main.py` is retained as a foundation/demo entry point. It is expli
 - It is not a normal installer.
 - It is not the ordinary city-staff deployment route.
 
-Ordinary city staff use the upcoming Suite candidate. The standalone entry point exists for foundation/demo purposes only and should not be read as the production composition of Parks.
+Ordinary city staff use the signed Townlight for Windows 1.13.0.1 installer. The standalone entry point exists for foundation/demo purposes only and should not be read as the production composition of Parks.
 
 ---
 
@@ -200,9 +200,9 @@ Back up the database, managed files, portal inbox, profile encryption keys and p
 
 ## 15. Non-claims
 
-- These notes do not claim an installed build, a signed installer, a download, or production acceptance.
-- The public Windows release `1.9.3.2` does not include Parks; the signed combined Suite candidate is pending.
-- No live Stripe charge has been verified in this candidate; the adapter is optional and when-configured only.
+- These notes do not claim production acceptance or a live payment charge.
+- The earlier Windows release `1.9.3.2` does not include Parks; Townlight Parks 0.2.0 ships in Townlight for Windows 1.13.0.1.
+- No live Stripe charge has been verified in version 0.2.0; the adapter is optional and when-configured only.
 - Queued notifications are not delivered notifications.
 - No API, endpoint, CLI or provider interface is invented here; only existing Suite conventions and the stated migration entry points are described.
 - No platform expansion is proposed: the target remains Windows with Python `>=3.11` in the existing Suite.
