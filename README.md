@@ -2,6 +2,8 @@
 
 **Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev4`.
 
+Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+
 In the [Windows 1.10.0.1 acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md): Hosted Windows checks covered resident Parks, reservations, enrollment, payments, refunds, maintenance, Records archiving and recovery. The staff workflow completed eight observed milestones across 311, Communications and Parks. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
 This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1).

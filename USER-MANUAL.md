@@ -2,7 +2,9 @@
 
 **Status:** This manual documents `townlight-parks` 0.2.0. It ships in the signed [Townlight for Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
-Nothing in this manual asserts that a verified signed artifact has been installed, that acceptance testing has passed, or that any live payment has been processed. Where behavior depends on hosted providers, the manual describes the intended verification path and explicitly marks the "no live charge verified" state.
+Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+
+Where behavior depends on hosted providers, the manual describes the intended verification path and explicitly marks the "no live charge verified" state.
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
@@ -262,8 +264,7 @@ This manual deliberately does not invent command-line syntax, HTTP endpoints, or
 
 - The `townlight-parks` 0.2.0 **source tree exists and is the object of verification**.
 - Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.1 public beta.
-- Hosted Windows checks covered resident Parks, reservations, enrollment, payments, refunds, maintenance, Records archiving and recovery.
-- The staff workflow completed eight observed milestones across 311, Communications and Parks.
+- Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 - The earlier Windows release `1.9.3.2` does **not** include Parks.
 - The hosted Stripe path is documented as an optional, when-configured adapter; **no live charge has been verified**.
 - Notifications are queued, and queued is **not** delivered.
