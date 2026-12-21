@@ -1,5 +1,9 @@
 # Townlight Parks 0.2.0
 
+## Windows 1.13.0.1 current release
+
+Townlight for Windows 1.13.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md).
+
 **Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev4`.
 
 Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
@@ -32,7 +36,7 @@ A standalone `main.py` is retained as a foundation/demo entry point. It is **not
 
 - Target: Windows, Python `>=3.11`.
 - Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target: `townlight-core==1.3.0.dev4`.
-- For development, install Core from the pinned `townlight/core` git commit `c1e2bbc9d27ca725f900e447ac6ac61ac5776135`. The `townlight-core==1.3.0.dev4` package requirement is not a promise of PyPI availability.
+- For development, install Core from the `townlight/core` `v1.3.0.dev4` release tag: `python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@v1.3.0.dev4"`. The `townlight-core==1.3.0.dev4` package requirement is not a promise of PyPI availability.
 - Database schema: `townlight_parks`. Production bootstrap is `False`; tables are created only through explicit, programmatic migrations (`migrations.upgrade(engine)`, then `migrations.assert_ready(engine)` via the package migrations module). Parks 0.2.0 does not add a migration CLI.
 - Configure database credentials and hosted payment secrets outside source control. Do not place secrets or card details in configuration files, logs or the repository.
 
