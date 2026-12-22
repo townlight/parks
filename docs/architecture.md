@@ -1,6 +1,6 @@
 # Townlight Parks 0.2.0 — Architecture Notes (Source Integration Candidate)
 
-**Status:** These notes describe `townlight-parks` 0.2.0 (`import townlight_parks`) against Townlight Core `1.3.0.dev4`. Townlight Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.1 public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
+**Status:** These notes describe `townlight-parks` 0.2.0 (`import townlight_parks`) against Townlight Core `1.3.0.dev4`. Townlight Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.2 public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
 ![Townlight Parks 0.2.0 architecture](architecture-townlight-parks.svg)
 
@@ -188,7 +188,7 @@ A standalone `main.py` is retained as a foundation/demo entry point. It is expli
 - It is not a normal installer.
 - It is not the ordinary city-staff deployment route.
 
-Ordinary city staff use the signed Townlight for Windows 1.13.0.1 installer. The standalone entry point exists for foundation/demo purposes only and should not be read as the production composition of Parks.
+Ordinary city staff use the signed Townlight for Windows 1.13.0.2 installer. The standalone entry point exists for foundation/demo purposes only and should not be read as the production composition of Parks.
 
 ---
 
@@ -201,7 +201,7 @@ Back up the database, managed files, portal inbox, profile encryption keys and p
 ## 15. Non-claims
 
 - These notes do not claim production acceptance or a live payment charge.
-- The earlier Windows release `1.9.3.2` does not include Parks; Townlight Parks 0.2.0 ships in Townlight for Windows 1.13.0.1.
+- The earlier Windows release `1.9.3.2` does not include Parks; Townlight Parks 0.2.0 ships in Townlight for Windows 1.13.0.2.
 - No live Stripe charge has been verified in version 0.2.0; the adapter is optional and when-configured only.
 - Queued notifications are not delivered notifications.
 - No API, endpoint, CLI or provider interface is invented here; only existing Suite conventions and the stated migration entry points are described.
