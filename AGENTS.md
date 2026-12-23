@@ -6,7 +6,8 @@
 - Preserve the Townlight Core dependency direction and required CI; do not add extra gates or readiness claims.
 - Keep staff data inside its private boundary; do not add AI or legal claims.
 - Use actual transaction and payment-provider verification only; no registration-link or payment-mandate runtime is claimed.
-- Windows only. DeepSeek1017 handles low-level implementation; Codex audits. Hold software tag and publish.
+- This project sets no fixed model for any job. The lead session decides how to do the work. If Scott names a model, use that model.
+- Windows only. Hold software tag and publish.
 
 ## CHECK TESTS TWICE RULE (Scott, Dec 10 2026) - every project, every agent, every time
 
