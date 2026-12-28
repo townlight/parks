@@ -1,12 +1,14 @@
 # Townlight Parks 0.2.0 — User Manual
 
-## Windows 1.13.0.2 current release
+## Windows 1.13.0.3 current release
 
-Townlight for Windows 1.13.0.2 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/ACCEPTANCE-Windows-1.13.0.2.md).
+Townlight for Windows 1.13.0.3 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md).
 
-**Status:** This manual documents `townlight-parks` 0.2.0. It ships in the signed [Townlight for Windows 1.13.0.2](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2) public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
+Townlight for Windows 1.13.0.3 is a feature update. It adds the Request pile and draft answers to Townlight Records on Windows: a clerk can bring in public records requests from email files, lists, or a read-only mailbox, count due dates under the Colorado and Massachusetts records laws, and draft, approve, and send answers one request at a time. It adds released-before copies, a requester's private page for requests sent from the town website, and optional local-AI help to find repeat requests (off until an administrator turns it on). Townlight Safety 0.1.1 is included as an unpublished `inspections-preview` candidate: it stores approved public information, training records, and aggregate statistics, excludes criminal-justice information, and is not police records. The city website gets fixes for Parks, 311, email preferences, meeting captions, and public records requests. Security fixes stop the Resident/Public walk-up screen from showing other people's records requests and clear staff data when switching to Resident/Public. Townlight Core is 1.3.0.dev4, Townlight Records 1.8.3, Townlight Meetings 1.0.9, and Townlight Code 1.0.11. No module version changed from 1.13.0.2.
 
-Townlight for Windows 1.13.0.2 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1, 1.12.0.1 and 1.13.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+**Status:** This manual documents `townlight-parks` 0.2.0. It ships in the signed [Townlight for Windows 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
+
+Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
 Where behavior depends on hosted providers, the manual describes the intended verification path and explicitly marks the "no live charge verified" state.
 
@@ -16,7 +18,7 @@ Where behavior depends on hosted providers, the manual describes the intended ve
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 
-This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.2](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2).
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3).
 
 ---
 
@@ -36,7 +38,7 @@ Townlight Parks is a source-level addition to the Townlight Suite for parks and 
 - Records private ZIP archive/readback and approved aggregate Data export.
 - Notifications are recorded as queued items; **queued is not the same as delivered**.
 
-This manual does not promise PyPI availability. The installed and signed build is Townlight for Windows 1.13.0.2. The earlier [Windows 1.10.0.1 acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md) describes what was tested in that release.
+This manual does not promise PyPI availability. The installed and signed build is Townlight for Windows 1.13.0.3. The earlier [Windows 1.10.0.1 acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md) describes what was tested in that release.
 
 ---
 
@@ -52,7 +54,7 @@ Existing Suite roles remain in force:
 
 Records archive access is controlled by the Records capability: `local-admin` and `city-staff` have it, while `clerk` does not; `records-staff` has Records access only. Records producer archive handoff requires both the relevant module workflow access and Records access, so use `city-staff` or `local-admin` for that. Records retrieval can also be performed by `records-staff`. Aggregate Data export requires explicit **approval** by `local-admin` as described in §12. Public pages expose catalogue and availability only, and never household, participant, minor, accommodation, contact or private tracking details.
 
-A separate development-only demonstration entry point is retained as a foundation. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.2 installer.
+A separate development-only demonstration entry point is retained as a foundation. It is not the full Suite authentication path, not a normal installer, and not the ordinary city-staff deployment route. Ordinary city staff should use the signed Townlight for Windows 1.13.0.3 installer.
 
 ---
 
@@ -260,15 +262,15 @@ Back up the database, managed files, portal inbox, profile encryption keys and p
 - Provider payment outcomes that are ambiguous are reconciled against the provider before a retry is attempted.
 - Queued notifications and resumed jobs are not confirmed until the host applies them; do not treat queue state as delivery state.
 
-This manual deliberately does not invent command-line syntax, HTTP endpoints, or UI button labels. Operators should use the surfaces shipped with the signed Townlight for Windows 1.13.0.2 installer, rather than guessed command lines or endpoints.
+This manual deliberately does not invent command-line syntax, HTTP endpoints, or UI button labels. Operators should use the surfaces shipped with the signed Townlight for Windows 1.13.0.3 installer, rather than guessed command lines or endpoints.
 
 ---
 
 ## 16. Acceptance status
 
 - The `townlight-parks` 0.2.0 **source tree exists and is the object of verification**.
-- Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.2 public beta.
-- Townlight for Windows 1.13.0.2 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1, 1.12.0.1 and 1.13.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+- Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.3 public beta.
+- Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 - The earlier Windows release `1.9.3.2` does **not** include Parks.
 - The hosted Stripe path is documented as an optional, when-configured adapter; **no live charge has been verified**.
 - Notifications are queued, and queued is **not** delivered.
