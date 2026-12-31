@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
-      - run: python -m pip install "git+https://github.com/townlight/core.git@c1e2bbc9d27ca725f900e447ac6ac61ac5776135"
+      - run: python -m pip install "git+https://github.com/townlight/core.git@4a4d64cf742eeeadfef06dc05e68e6758cc40278"
       - run: python -m pip install -e ".[dev]"
       - run: bash scripts/verify-release.sh
 
@@ -69,6 +69,39 @@ jobs:
       - name: Install package
         run: python -m pip install -e ".[dev]"
       - name: Assert candidate Core version
-        run: python -c "import townlight_core; assert townlight_core.__version__ == '1.3.0.dev4', townlight_core.__version__"
+        run: python -c "import townlight_core; assert townlight_core.__version__ == '1.3.0.dev5', townlight_core.__version__"
       - name: Run release gate
         run: bash scripts/verify-release.sh
+
+  agent-manifest:
+    name: Agent-Ready manifest and discovery checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: forkcommons/.github
+          ref: d19712e080be0fdafe169c5abd9ee7ce59a8fe7a
+          path: .forkcommons-standard
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: townlight/core
+          ref: 4a4d64cf742eeeadfef06dc05e68e6758cc40278
+          path: .ci-core
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install exact Core candidate
+        run: python -m pip install --disable-pip-version-check .ci-core
+      - name: Install package and test dependencies
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - name: Validate install-manifest.json
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python .forkcommons-standard/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
+          python -c "import json, jsonschema; s=json.load(open('.forkcommons-standard/schemas/install-manifest.v1.schema.json')); d=json.load(open('install-manifest.json')); jsonschema.Draft202012Validator(s).validate(d); print('Draft 2020-12 schema PASS')"
+      - name: Agent-Ready regression tests
+        env:
+          TOWNLIGHT_PARKS_TESTING: "1"
+        run: python -m pytest tests/test_agent_ready.py -q

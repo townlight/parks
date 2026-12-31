@@ -14,7 +14,7 @@ Where behavior depends on hosted providers, the manual describes the intended ve
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
-- Core target: `townlight-core==1.3.0.dev4`
+- Core target on unreleased `main`: `townlight-core==1.3.0.dev5` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 
@@ -83,6 +83,44 @@ flowchart LR
 ```
 
 Durable command identities in the inbox prevent replay-driven duplication. The host applies queued work only when its preconditions hold; a queued notification is not evidence of delivery.
+
+---
+
+## 3A. Agent-Ready Standard v1.0
+
+Townlight Parks implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
+
+### For Non-Technical Users
+
+Townlight Parks publishes a small public discovery surface for automated assistants: `/robots.txt`, `/llms.txt`, and a read-only OpenAPI description at `/api/v1/public/openapi.json`. Public live-agent read access is on by default; AI training crawlers are off by default.
+
+Staff can turn public-agent access on or off and set a per-minute rate limit through the authenticated Agent Access API (`/api/v1/agent/policy`). These Agent Access controls are API-only on unreleased `main` (a dedicated Agent Access UI panel or CLI is pending). Delegated agent access is off until a staff operator mints a scoped `tl_agent_...` Bearer token and enables it.
+
+### For IT and Technical Staff
+
+- Discovery endpoints: `GET /robots.txt`, `GET /llms.txt`, `GET /api/v1/public/openapi.json`.
+- Public routes (policy and shared per-client rate limit): `GET /`, `GET /townlight_parks`, and `POST /api/v1/townlight_parks/policy-answer`, `POST /api/v1/townlight_parks/program-answer`.
+- Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`. None of the four routes check for a login; the POST routes persist records when `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured (stateless otherwise) and the GET routes return `503` without persistence.
+- Operator controls (human staff-key session: `X-Townlight-Parks-Staff-Key` matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff`; unconfigured 503, wrong role or missing/invalid key 403): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
+- API docs and docs assets (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`): agent tokens blocked.
+- Delegated MCP endpoint: `POST /api/v1/agent/mcp` (JSON-RPC 2.0; default off; scoped `Authorization: Bearer tl_agent_...` tokens; tool `parks_health`).
+- Environment defaults: `TOWNLIGHT_PARKS_PUBLIC_AGENTS_ENABLED` (default true), `TOWNLIGHT_PARKS_AI_TRAINING_ALLOWED` (default false), `TOWNLIGHT_PARKS_DELEGATED_AGENTS_ENABLED` (default false), and the rate-limit environment variable documented in `docs/AGENT-API.md` (default 60 per minute).
+- Behind a reverse proxy, start the app with `uvicorn --proxy-headers --forwarded-allow-ips=<gateway IP>` (never `*`) so per-client rate limits see the real client address.
+- See `docs/AGENT-API.md` for the full route and policy reference, and `install-manifest.json` for the Windows 1.13.0.3 Level 1 manifest.
+
+### Agent-Ready architecture
+
+```mermaid
+flowchart LR
+  Agent["Public agent or delegated MCP agent"] --> Disc["Discovery: /robots.txt, /llms.txt, /api/v1/public/openapi.json"]
+  Disc --> Public["Public routes: /, /health, /townlight_parks, public helper POST routes"]
+  Agent --> MCP["POST /api/v1/agent/mcp (scoped Bearer token, default off)"]
+  Operator["Human operator (staff key)"] --> Controls["Agent Access API (policy, tokens, audit)"]
+  Controls --> Sidecar["Agent Access sidecar (policy, tokens, audit log)"]
+  Public --> Core["Townlight Core 1.3.0.dev5"]
+  MCP --> Core
+  Controls --> Core
+```
 
 ---
 

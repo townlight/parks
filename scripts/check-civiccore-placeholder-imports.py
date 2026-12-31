@@ -5,7 +5,6 @@ from pathlib import Path
 
 PLACEHOLDERS = {
     "audit",
-    "auth",
     "catalog",
     "connectors",
     "exemptions",
@@ -36,7 +35,7 @@ def main() -> int:
                 name = module.split(".")[1]
                 if name in PLACEHOLDERS:
                     failures.append(
-                        f"{path}: townlight_core.{name} is a placeholder package in v1.3.0.dev4. "
+                        f"{path}: townlight_core.{name} is a placeholder package in v1.3.0.dev5. "
                         "Do not import from it."
                     )
     if failures:
