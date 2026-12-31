@@ -119,44 +119,13 @@ def resolve_agent_access_path() -> Path:
     )
 
 
-def _route_matches_template(route: str, path: str) -> bool:
-    route_parts = route.split("/")
-    path_parts = path.split("/")
-    if len(route_parts) != len(path_parts):
-        return False
-    for route_part, path_part in zip(route_parts, path_parts, strict=True):
-        if route_part.startswith("{") and route_part.endswith("}"):
-            if not path_part:
-                return False
-            continue
-        if route_part != path_part:
-            return False
-    return True
-
-
 def is_public_agent_read_path(path: str) -> bool:
     """Return True for discovery, public read-only, public compute, and core agent routes."""
     if path in _DISCOVERY_EXACT_PATHS:
         return True
     if path == AGENT_ROUTES_PREFIX or path.startswith(AGENT_ROUTES_PREFIX + "/"):
         return True
-    for route in PUBLIC_ROUTES:
-        if route == "/":
-            if path == "/":
-                return True
-            continue
-        if route.endswith("/"):
-            base = route.rstrip("/")
-            if path == base or path.startswith(route):
-                return True
-            continue
-        if "{" in route:
-            if _route_matches_template(route, path):
-                return True
-            continue
-        if path == route:
-            return True
-    return False
+    return path in PUBLIC_ROUTES
 
 
 def require_agent_operator(request: Request) -> str:

@@ -44,7 +44,7 @@ The public OpenAPI schema at `/api/v1/public/openapi.json` contains only the GET
 
 The persisted parks workpaper routes (`POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`) are excluded from the public OpenAPI schema, the public routes list in `/llms.txt`, `/robots.txt` allow rules, the public-agent OFF switch, and the public rate limit. When `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured, registration-assistance and maintenance-triage POST routes persist records (stateless with `assistance_id`/`triage_id` `null` otherwise, and the two `GET` routes return `503` without persistence). Agent tokens are blocked on all four persisted parks workpaper routes; none of the four routes check for a login.
 
-All public routes and discovery share one per-client sliding-window rate limit (`TOWNLIGHT_PARKS_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across `/llms.txt`, `/api/v1/public/openapi.json`, `/`, `/townlight_parks`, and the public parks helper POST routes. Exceeding it returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` and `/robots.txt` are exempt from the public rate limit.
+All public routes and discovery share one per-client sliding-window rate limit (`TOWNLIGHT_PARKS_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across `/llms.txt`, `/api/v1/public/openapi.json`, `/`, `/townlight_parks`, and the public parks helper POST routes. Exceeding it returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` and `/robots.txt` are exempt from the public rate limit. The public rate limit is enforced per process in memory; with N server workers, a client can receive up to N times the configured limit.
 
 Turning public agent access off (`public_agents_enabled=false`) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on `/`, `/townlight_parks`, the public parks helper POST routes, `/llms.txt`, and `/api/v1/public/openapi.json`. Because those are shared public routes, this also blocks human visitors on them until public access is turned back on; `/health`, `/robots.txt`, and the persisted parks workpaper routes remain available.
 
@@ -78,3 +78,5 @@ Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/o
 python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
 python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-live http://127.0.0.1:8000 --require-level 2 --public-openapi-path /api/v1/public/openapi.json
 ```
+
+On Git Bash for Windows, prefix the `verify-live` command with `MSYS_NO_PATHCONV=1` so the `/api/v1/public/openapi.json` path is not rewritten.
