@@ -52,7 +52,7 @@ Townlight Parks implements the ForkCommons Agent-Ready Standard v1.0 (https://gi
 
 For Non-Technical Users
 
-Townlight Parks publishes a small public discovery surface for automated assistants: /robots.txt, /llms.txt, and a read-only OpenAPI description at /api/v1/public/openapi.json. Public live-agent read access is on by default; AI training crawlers are off by default.
+Townlight Parks publishes a small public discovery surface for automated assistants: /robots.txt, /llms.txt, and a read-only OpenAPI description at /api/v1/public/openapi.json. Public live-agent read access is on by default; AI training crawlers are off by default. This is on unreleased main. The Windows 1.13.0.3 MSI does not include it.
 
 Staff can turn public-agent access on or off and set a per-minute rate limit through the authenticated Agent Access API (/api/v1/agent/policy). These Agent Access controls are API-only on unreleased main (a dedicated Agent Access UI panel or CLI is pending). Delegated agent access is off until a staff operator mints a scoped tl_agent_... Bearer token and enables it.
 

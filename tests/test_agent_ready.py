@@ -524,6 +524,10 @@ def test_persisted_workpaper_routes_are_human_only_with_database_configured(
             assert blocked.json()["detail"] == (
                 "This operation requires a human operator session."
             )
+        # Public compute POST routes stay stateless even with a database configured.
+        for path, payload in PUBLIC_POST_ROUTES.items():
+            public_response = agent_client.post(path, headers=agent_headers, json=payload)
+            assert public_response.status_code == 200, f"{path}: {public_response.text}"
         assert not db_path.exists()
 
         repository = ParksWorkpaperRepository(db_url=db_url)
