@@ -289,7 +289,7 @@
   <main id="main" class="wrap">
     <section class="notice" aria-labelledby="release-status">
       <h2 id="release-status">Windows 1.13.0.3 current release</h2>
-      <p><strong>Townlight Parks 0.2.0 ships in the signed <a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3">Townlight for Windows 1.13.0.3</a> public beta.</strong> This page describes the <code>townlight-parks</code> 0.2.0 source tree against Townlight Core <code>1.3.0.dev4</code>.</p>
+      <p><strong>Townlight Parks 0.2.0 ships in the signed <a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3">Townlight for Windows 1.13.0.3</a> public beta.</strong> This page describes the <code>townlight-parks</code> 0.2.0 source tree against Townlight Core <code>1.3.0.dev5</code> on unreleased <code>main</code>; the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core <code>1.3.0.dev4</code>.</p>
       <p>Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.</p>
       <p>In the <a href="https://github.com/townlight/townlight/releases/download/townlight-windows-v1.10.0.1/ACCEPTANCE-Windows-1.10.0.1.md">Windows 1.10.0.1 acceptance record</a>: Hosted Windows checks covered resident Parks, reservations, enrollment, payments, refunds, maintenance, Records archiving and recovery. The staff workflow completed eight observed milestones across 311, Communications and Parks. Parks is installed with the Townlight for Windows 1.13.0.3 MSI. The earlier Windows release 1.9.3.2 does not include Parks. No live charge has been verified.</p>
     </section>
@@ -373,12 +373,40 @@
 
         <div>
           <h3>Configuration</h3>
-          <p>Target Windows, Python <code>&gt;=3.11</code>. Package <code>townlight-parks==0.2.0</code>; import <code>townlight_parks</code>; Core target <code>townlight-core==1.3.0.dev4</code>.</p>
-          <p>For development, install Core from the pinned <code>townlight/core</code> git commit <code>c1e2bbc9d27ca725f900e447ac6ac61ac5776135</code>. The Core package requirement is not a promise of PyPI availability.</p>
+          <p>Target Windows, Python <code>&gt;=3.11</code>. Package <code>townlight-parks==0.2.0</code>; import <code>townlight_parks</code>; Core target on unreleased <code>main</code> <code>townlight-core==1.3.0.dev5</code> (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core <code>1.3.0.dev4</code>).</p>
+          <p>For development on <code>main</code>, install Core from the pinned <code>townlight/core</code> git commit <code>4a4d64cf742eeeadfef06dc05e68e6758cc40278</code> (<code>v1.3.0.dev5</code>). The Core package requirement is not a promise of PyPI availability.</p>
           <p>Database schema: <code>townlight_parks</code>. Production bootstrap is <code>False</code>; tables are created only through explicit programmatic migrations (<code>migrations.upgrade(engine)</code>, then <code>migrations.assert_ready(engine)</code> via the package migrations module). Parks 0.2.0 does not add a migration CLI.</p>
           <p>Configure database credentials and hosted payment secrets outside source control. Do not place secrets or card details in configuration files, logs, or the repository.</p>
         </div>
       </div>
+    </section>
+
+    <section class="panel" aria-labelledby="agent-ready">
+      <h2 id="agent-ready">Agent-Ready Standard v1.0</h2>
+      <p>Townlight Parks implements the <a href="https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md">ForkCommons Agent-Ready Standard v1.0</a>.</p>
+      <div class="columns">
+        <div>
+          <h3>For non-technical users</h3>
+          <p>Townlight Parks publishes a small public discovery surface for automated assistants: <code>/robots.txt</code>, <code>/llms.txt</code>, and a read-only OpenAPI description at <code>/api/v1/public/openapi.json</code>. Public live-agent read access is on by default; AI training crawlers are off by default. This is on unreleased <code>main</code>. The Windows 1.13.0.3 MSI does not include it.</p>
+          <p>Staff can turn public-agent access on or off and set a per-minute rate limit through the authenticated Agent Access API (<code>/api/v1/agent/policy</code>). These Agent Access controls are API-only on unreleased <code>main</code> (a dedicated Agent Access UI panel or CLI is pending). Delegated agent access is off until a staff operator mints a scoped <code>tl_agent_...</code> Bearer token and enables it.</p>
+        </div>
+        <div>
+          <h3>For IT and technical staff</h3>
+          <ul>
+            <li>Discovery endpoints: <code>GET /robots.txt</code>, <code>GET /llms.txt</code>, <code>GET /api/v1/public/openapi.json</code>.</li>
+            <li>Public routes (policy and shared per-client rate limit): <code>GET /</code>, <code>GET /townlight_parks</code>, and <code>POST /api/v1/townlight_parks/policy-answer</code>, <code>POST /api/v1/townlight_parks/program-answer</code>.</li>
+            <li>Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): <code>POST /api/v1/townlight_parks/registration-assistance</code>, <code>GET /api/v1/townlight_parks/registration-assistance/{assistance_id}</code>, <code>POST /api/v1/townlight_parks/maintenance-triage</code>, <code>GET /api/v1/townlight_parks/maintenance-triage/{triage_id}</code>. None of the four routes check for a login; the POST routes persist records when <code>TOWNLIGHT_PARKS_WORKPAPER_DB_URL</code> is configured (stateless otherwise) and the GET routes return <code>503</code> without persistence.</li>
+            <li>Operator controls (human staff-key session: <code>X-Townlight-Parks-Staff-Key</code> matching <code>TOWNLIGHT_PARKS_STAFF_API_KEY</code> with <code>X-Townlight-Parks-Role: staff</code>; unconfigured 503, wrong role or missing/invalid key 403): <code>/api/v1/agent/policy</code>, <code>/api/v1/agent/tokens</code>, <code>DELETE /api/v1/agent/tokens/{id}</code>, <code>/api/v1/agent/audit</code>.</li>
+            <li>API docs and docs assets (<code>/openapi.json</code>, <code>/docs</code>, <code>/redoc</code>, <code>/favicon.ico</code>, <code>/docs/oauth2-redirect</code>): agent tokens blocked.</li>
+            <li>Delegated MCP endpoint: <code>POST /api/v1/agent/mcp</code> (JSON-RPC 2.0; default off; scoped <code>Authorization: Bearer tl_agent_...</code> tokens; tool <code>parks_health</code>).</li>
+            <li>Environment defaults: <code>TOWNLIGHT_PARKS_PUBLIC_AGENTS_ENABLED</code> (default true), <code>TOWNLIGHT_PARKS_AI_TRAINING_ALLOWED</code> (default false), <code>TOWNLIGHT_PARKS_DELEGATED_AGENTS_ENABLED</code> (default false), and the rate-limit environment variable documented in <code>docs/AGENT-API.md</code> (default 60 per minute).</li>
+            <li>Behind a reverse proxy, start the app with <code>uvicorn --proxy-headers --forwarded-allow-ips=&lt;gateway IP&gt;</code> (never <code>*</code>) so per-client rate limits see the real client address.</li>
+            <li>See <a href="https://github.com/townlight/parks/blob/main/docs/AGENT-API.md">docs/AGENT-API.md</a> for the full route and policy reference, and <a href="https://github.com/townlight/parks/blob/main/install-manifest.json">install-manifest.json</a> for the Windows 1.13.0.3 Level 1 manifest.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Agent-Ready architecture</h3>
+      <p><strong>Public agent or delegated MCP agent</strong> -&gt; Discovery (<code>/robots.txt</code>, <code>/llms.txt</code>, <code>/api/v1/public/openapi.json</code>) -&gt; Public routes (<code>/</code>, <code>/health</code>, <code>/townlight_parks</code>, public helper POST routes). <strong>Public agent or delegated MCP agent</strong> -&gt; <code>POST /api/v1/agent/mcp</code> (scoped Bearer token, default off). <strong>Human operator (staff key)</strong> -&gt; Agent Access API (policy, tokens, audit) -&gt; Agent Access sidecar (policy, tokens, audit log) -&gt; Public-agent OFF switch and shared rate limit -&gt; Public routes. Public routes, MCP, and Agent Access controls use Townlight Core <code>1.3.0.dev5</code>.</p>
     </section>
 
     <section class="panel" aria-labelledby="documentation">
@@ -388,6 +416,9 @@
         <li><a href="https://github.com/townlight/parks/blob/main/README.md">Repository README</a></li>
         <li><a href="https://github.com/townlight/parks/blob/main/USER-MANUAL.md">User manual (USER-MANUAL.md)</a></li>
         <li><a href="https://github.com/townlight/parks/blob/main/docs/architecture.md">Architecture notes</a></li>
+        <li><a href="https://github.com/townlight/parks/blob/main/docs/AGENT-API.md">Agent API guide (docs/AGENT-API.md)</a></li>
+        <li><a href="https://github.com/townlight/parks/blob/main/docs/llms.txt">Agent discovery overview (docs/llms.txt)</a></li>
+        <li><a href="https://github.com/townlight/parks/blob/main/install-manifest.json">Install manifest (install-manifest.json)</a></li>
         <li><a href="https://townlight.github.io/">Townlight Suite website</a></li>
       </ul>
       <p class="small">Licensing: code under Apache-2.0; documentation under CC BY 4.0. See <a href="https://github.com/townlight/parks/blob/main/LICENSE-CODE">LICENSE-CODE</a> and <a href="https://github.com/townlight/parks/blob/main/LICENSE-DOCS">LICENSE-DOCS</a>.</p>

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "product": "Townlight Parks",
+  "summary": "Parks and recreation policy, program, registration-link, and maintenance-triage support for Townlight.",
+  "version": "1.13.0.3",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/townlight/parks",
+  "repository": "https://github.com/townlight/parks",
+  "agent_readiness_level": 1,
+  "unreleased_main_level": 3,
+  "platforms": [
+    {
+      "os": "windows",
+      "arch": "x86_64",
+      "install_kind": "msi",
+      "download_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi",
+      "checksums_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt",
+      "signature_note": "Authenticode-signed Townlight for Windows 1.13.0.3 MSI published on GitHub Releases; ships Townlight Parks 0.2.0 with Townlight Core 1.3.0.dev4.",
+      "silent_install": "msiexec /i Townlight-Windows-x64-1.13.0.3.msi /qn /norestart",
+      "headless_bootstrap": "powershell -NoProfile -Command \"$p = Start-Process msiexec -ArgumentList '/i Townlight-Windows-x64-1.13.0.3.msi /qn /norestart' -Wait -PassThru; exit $p.ExitCode\""
+    }
+  ],
+  "health_endpoints": [
+    "/health"
+  ],
+  "doctor_command": null,
+  "public_endpoints": {
+    "robots_txt": "/robots.txt",
+    "llms_txt": "/llms.txt",
+    "openapi_public": "/api/v1/public/openapi.json",
+    "api_base": "/api/v1/townlight_parks",
+    "mcp_public": null,
+    "mcp_agent": "/api/v1/agent/mcp"
+  },
+  "operator_controls": {
+    "public_agents_default": true,
+    "ai_training_default": false,
+    "delegated_agents_default": false,
+    "token_auth": "scoped-bearer",
+    "policy_endpoints": [
+      "/api/v1/agent/policy"
+    ],
+    "audit_endpoint": "/api/v1/agent/audit"
+  },
+  "human_only_gates": [
+    "Persisted parks workpaper routes (POST /api/v1/townlight_parks/registration-assistance, GET /api/v1/townlight_parks/registration-assistance/{assistance_id}, POST /api/v1/townlight_parks/maintenance-triage, GET /api/v1/townlight_parks/maintenance-triage/{triage_id}): agent tokens are blocked on all four; none of the four routes check for a login",
+    "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit); requires the X-Townlight-Parks-Staff-Key staff key (TOWNLIGHT_PARKS_STAFF_API_KEY) with X-Townlight-Parks-Role: staff",
+    "API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect); agent tokens blocked"
+  ]
+}

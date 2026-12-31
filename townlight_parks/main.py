@@ -6,8 +6,10 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
+from townlight_core.auth import staff_key_gate
 
 from townlight_parks import __version__
+from townlight_parks.agent_ready import mount_parks_agent_ready
 from townlight_parks.maintenance import triage_maintenance_request
 from townlight_parks.persistence import (
     ParksWorkpaperRepository,
@@ -27,6 +29,7 @@ app = FastAPI(
 
 _workpaper_repository: ParksWorkpaperRepository | None = None
 _workpaper_db_url: str | None = None
+_require_staff_key = staff_key_gate("TOWNLIGHT_PARKS_STAFF_API_KEY", "X-Townlight-Parks-Staff-Key")
 
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon() -> Response:
@@ -164,3 +167,6 @@ def _stored_registration_response(stored: StoredRegistrationAssistance) -> dict[
 
 def _stored_maintenance_response(stored: StoredMaintenanceTriage) -> dict[str, object]:
     return {**stored.__dict__, "created_at": stored.created_at.isoformat()}
+
+
+mount_parks_agent_ready(app)

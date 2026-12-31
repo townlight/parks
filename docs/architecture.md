@@ -1,6 +1,6 @@
 # Townlight Parks 0.2.0 — Architecture Notes (Source Integration Candidate)
 
-**Status:** These notes describe `townlight-parks` 0.2.0 (`import townlight_parks`) against Townlight Core `1.3.0.dev4`. Townlight Parks 0.2.0 ships in the signed Townlight for Windows 1.13.0.3 public beta. The earlier Windows release `1.9.3.2` does **not** include Parks.
+**Status:** These notes describe `townlight-parks` 0.2.0 (`import townlight_parks`) against Townlight Core `1.3.0.dev5` on unreleased `main`; the signed Townlight for Windows 1.13.0.3 public beta ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`. The earlier Windows release `1.9.3.2` does **not** include Parks.
 
 ![Townlight Parks 0.2.0 architecture](architecture-townlight-parks.svg)
 
@@ -11,7 +11,7 @@
 Townlight Parks is a Python runtime package layered into the existing Townlight Suite. It is not a separate application server and does not introduce a new platform.
 
 - **Staff surfaces:** existing TypeScript staff application, served through the shared Suite host. Parks adds no new front-end framework and no new host process.
-- **Runtime:** Python package `townlight_parks`, target `townlight-core==1.3.0.dev4`.
+- **Runtime:** Python package `townlight_parks`, target `townlight-core==1.3.0.dev5`.
 - **Persistence:** PostgreSQL through SQLAlchemy, in schema `townlight_parks`. Production bootstrap is `False`; tables exist only after explicit migrations.
 - **Host integration:** the Suite host owns authentication, roles, the shared encrypted command inbox and the shared native command dispatch used by 311, Communications and Parks alike.
 - **Resident path:** the resident portal submits commands over the shared CSRF-protected, session-owned channel; the host enqueues them into the same encrypted inbox that staff commands use.
