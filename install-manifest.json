@@ -43,7 +43,7 @@
     "audit_endpoint": "/api/v1/agent/audit"
   },
   "human_only_gates": [
-    "Persisted parks workpaper routes (POST /api/v1/townlight_parks/registration-assistance, GET /api/v1/townlight_parks/registration-assistance/{assistance_id}, POST /api/v1/townlight_parks/maintenance-triage, GET /api/v1/townlight_parks/maintenance-triage/{triage_id}): agent tokens are blocked on all four; none of the four routes check for a login",
+    "Persisted parks workpaper routes (POST /api/v1/townlight_parks/registration-assistance, GET /api/v1/townlight_parks/registration-assistance/{assistance_id}, POST /api/v1/townlight_parks/maintenance-triage, GET /api/v1/townlight_parks/maintenance-triage/{triage_id}): agent tokens are blocked on all four; all four require the X-Townlight-Parks-Staff-Key staff key (TOWNLIGHT_PARKS_STAFF_API_KEY) with X-Townlight-Parks-Role: staff",
     "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit); requires the X-Townlight-Parks-Staff-Key staff key (TOWNLIGHT_PARKS_STAFF_API_KEY) with X-Townlight-Parks-Role: staff",
     "API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect); agent tokens blocked"
   ]

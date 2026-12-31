@@ -8,7 +8,7 @@ Townlight for Windows 1.13.0.3 is the current signed public beta. See the [relea
 
 Townlight for Windows 1.13.0.3 is a feature update. It adds the Request pile and draft answers to Townlight Records on Windows: a clerk can bring in public records requests from email files, lists, or a read-only mailbox, count due dates under the Colorado and Massachusetts records laws, and draft, approve, and send answers one request at a time. It adds released-before copies, a requester's private page for requests sent from the town website, and optional local-AI help to find repeat requests (off until an administrator turns it on). Townlight Safety 0.1.1 is included as an unpublished `inspections-preview` candidate: it stores approved public information, training records, and aggregate statistics, excludes criminal-justice information, and is not police records. The city website gets fixes for Parks, 311, email preferences, meeting captions, and public records requests. Security fixes stop the Resident/Public walk-up screen from showing other people's records requests and clear staff data when switching to Resident/Public. Townlight Core is 1.3.0.dev4, Townlight Records 1.8.3, Townlight Meetings 1.0.9, and Townlight Code 1.0.11. No module version changed from 1.13.0.2.
 
-**Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev5` on unreleased `main`; the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`.
+**Status:** Townlight Parks 0.2.0 ships in the signed [Townlight for Windows 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) public beta. This describes the `townlight-parks` 0.2.0 source tree (`import townlight_parks`) against Townlight Core `1.3.0.dev6` on unreleased `main`; the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`.
 
 Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
@@ -39,8 +39,8 @@ A separate development-only demonstration entry point is retained as a foundatio
 ## Source installation and migrations
 
 - Target: Windows, Python `>=3.11`.
-- Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target on unreleased `main`: `townlight-core==1.3.0.dev5` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`).
-- For development on `main`, install Core from the `townlight/core` `v1.3.0.dev5` release tag: `python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@v1.3.0.dev5"`. The `townlight-core==1.3.0.dev5` package requirement is not a promise of PyPI availability.
+- Package: `townlight-parks==0.2.0`; import: `townlight_parks`; Core target on unreleased `main`: `townlight-core==1.3.0.dev6` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`).
+- For development on `main`, install Core from the `townlight/core` `v1.3.0.dev6` release tag: `python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@v1.3.0.dev6"`. The `townlight-core==1.3.0.dev6` package requirement is not a promise of PyPI availability.
 - Database schema: `townlight_parks`. Production bootstrap is `False`; tables are created only through explicit, programmatic migrations (through the package migrations module). Parks 0.2.0 does not add a migration CLI.
 - Configure database credentials and hosted payment secrets outside source control. Do not place secrets or card details in configuration files, logs or the repository.
 
@@ -64,7 +64,7 @@ Staff can turn public-agent access on or off and set a per-minute rate limit thr
 
 - Discovery endpoints: `GET /robots.txt`, `GET /llms.txt`, `GET /api/v1/public/openapi.json`.
 - Public routes (policy and shared per-client rate limit): `GET /`, `GET /townlight_parks`, and `POST /api/v1/townlight_parks/policy-answer`, `POST /api/v1/townlight_parks/program-answer`.
-- Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`. None of the four routes check for a login; the POST routes persist records when `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured (stateless otherwise) and the GET routes return `503` without persistence.
+- Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`. All four routes require the `X-Townlight-Parks-Staff-Key` staff key matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff` (503 when the key is not configured, 403 when missing or wrong); the POST routes persist records when `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured (stateless otherwise) and the GET routes return `503` without persistence.
 - Operator controls (human staff-key session: `X-Townlight-Parks-Staff-Key` matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff`; unconfigured 503, wrong role or missing/invalid key 403): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
 - API docs and docs assets (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`): agent tokens blocked.
 - Delegated MCP endpoint: `POST /api/v1/agent/mcp` (JSON-RPC 2.0; default off; scoped `Authorization: Bearer tl_agent_...` tokens; tool `parks_health`).
@@ -84,7 +84,7 @@ flowchart LR
   Sidecar --> Gate["Public-agent OFF switch and shared rate limit"]
   Gate --> Public
   Sidecar --> MCP
-  Public --> Core["Townlight Core 1.3.0.dev5"]
+  Public --> Core["Townlight Core 1.3.0.dev6"]
   MCP --> Core
   Controls --> Core
 ```

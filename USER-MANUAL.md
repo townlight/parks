@@ -14,7 +14,7 @@ Where behavior depends on hosted providers, the manual describes the intended ve
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
-- Core target on unreleased `main`: `townlight-core==1.3.0.dev5` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
+- Core target on unreleased `main`: `townlight-core==1.3.0.dev6` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 
@@ -100,7 +100,7 @@ Staff can turn public-agent access on or off and set a per-minute rate limit thr
 
 - Discovery endpoints: `GET /robots.txt`, `GET /llms.txt`, `GET /api/v1/public/openapi.json`.
 - Public routes (policy and shared per-client rate limit): `GET /`, `GET /townlight_parks`, and `POST /api/v1/townlight_parks/policy-answer`, `POST /api/v1/townlight_parks/program-answer`.
-- Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`. None of the four routes check for a login; the POST routes persist records when `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured (stateless otherwise) and the GET routes return `503` without persistence.
+- Persisted parks workpaper routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`. All four routes require the `X-Townlight-Parks-Staff-Key` staff key matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff` (503 when the key is not configured, 403 when missing or wrong); the POST routes persist records when `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured (stateless otherwise) and the GET routes return `503` without persistence.
 - Operator controls (human staff-key session: `X-Townlight-Parks-Staff-Key` matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff`; unconfigured 503, wrong role or missing/invalid key 403): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
 - API docs and docs assets (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`): agent tokens blocked.
 - Delegated MCP endpoint: `POST /api/v1/agent/mcp` (JSON-RPC 2.0; default off; scoped `Authorization: Bearer tl_agent_...` tokens; tool `parks_health`).
@@ -120,7 +120,7 @@ flowchart LR
   Sidecar --> Gate["Public-agent OFF switch and shared rate limit"]
   Gate --> Public
   Sidecar --> MCP
-  Public --> Core["Townlight Core 1.3.0.dev5"]
+  Public --> Core["Townlight Core 1.3.0.dev6"]
   MCP --> Core
   Controls --> Core
 ```

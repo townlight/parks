@@ -8,7 +8,7 @@
 - Use actual transaction and payment-provider verification only; no registration-link or payment-mandate runtime is claimed.
 - This project sets no fixed model for any job. The lead session decides how to do the work. If Scott names a model, use that model.
 - Windows only. Hold software tag and publish.
-- Agent-Ready Standard v1.0 is wired on unreleased `main` (Level 3): `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, `/api/v1/agent/*`, `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt`. `townlight-core==1.3.0.dev5` is the `main` dependency pin; the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`.
+- Agent-Ready Standard v1.0 is wired on unreleased `main` (Level 3): `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, `/api/v1/agent/*`, `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt`. `townlight-core==1.3.0.dev6` is the `main` dependency pin; the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`.
 
 ## CHECK TESTS TWICE RULE (Scott, Dec 10 2026) - every project, every agent, every time
 
