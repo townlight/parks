@@ -155,7 +155,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Persisted parks workpaper routes" in llms.text
     assert "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens." in llms.text
     assert "agent tokens are blocked on all four" in llms.text
-    assert "None of the four routes check for a login" in llms.text
+    assert "all four require the `X-Townlight-Parks-Staff-Key` staff key" in llms.text
     assert "TOWNLIGHT_PARKS_STAFF_API_KEY" in llms.text
     assert "- `/api/v1/townlight_parks/registration-assistance`\n" not in llms.text
     assert "- `/api/v1/townlight_parks/maintenance-triage`\n" not in llms.text
@@ -204,7 +204,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Policy changes and token administration" in static_llms
     assert "## Operator Control Surface Status" in static_llms
     assert "townlight_core_version" in static_api
-    assert "1.3.0.dev5" in static_api
+    assert "1.3.0.dev6" in static_api
     assert "TOWNLIGHT_PARKS_STAFF_API_KEY" in static_api
     assert "townlight-parks.json" in static_api
 
@@ -219,6 +219,14 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "townlight-windows-v1.13.0.3" in windows["checksums_url"]
     assert "-PassThru" in windows["headless_bootstrap"]
     assert "exit $p.ExitCode" in windows["headless_bootstrap"]
+    assert (
+        "Persisted parks workpaper routes (POST /api/v1/townlight_parks/registration-assistance, "
+        "GET /api/v1/townlight_parks/registration-assistance/{assistance_id}, "
+        "POST /api/v1/townlight_parks/maintenance-triage, "
+        "GET /api/v1/townlight_parks/maintenance-triage/{triage_id}): agent tokens are blocked "
+        "on all four; all four require the X-Townlight-Parks-Staff-Key staff key "
+        "(TOWNLIGHT_PARKS_STAFF_API_KEY) with X-Townlight-Parks-Role: staff"
+    ) in manifest["human_only_gates"]
     assert "API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect); agent tokens blocked" in manifest[
         "human_only_gates"
     ]
@@ -265,23 +273,39 @@ def test_public_agents_off_switch_and_persisted_routes_still_work() -> None:
     assert public_client.get("/robots.txt").status_code == 200
     assert public_client.get("/favicon.ico").status_code == 204
 
-    # Persisted parks workpaper routes remain reachable when public agents are off.
+    # Persisted parks workpaper routes remain reachable for staff when public agents are off.
+    assert (
+        public_client.post(
+            "/api/v1/townlight_parks/registration-assistance", json=REGISTRATION_PAYLOAD
+        ).status_code
+        == 403
+    )
     registration = public_client.post(
-        "/api/v1/townlight_parks/registration-assistance", json=REGISTRATION_PAYLOAD
+        "/api/v1/townlight_parks/registration-assistance",
+        headers=STAFF_HEADERS,
+        json=REGISTRATION_PAYLOAD,
     )
     assert registration.status_code == 200, registration.text
     assert registration.json()["assistance_id"] is None
     triage = public_client.post(
-        "/api/v1/townlight_parks/maintenance-triage", json=MAINTENANCE_PAYLOAD
+        "/api/v1/townlight_parks/maintenance-triage",
+        headers=STAFF_HEADERS,
+        json=MAINTENANCE_PAYLOAD,
     )
     assert triage.status_code == 200, triage.text
     assert triage.json()["triage_id"] is None
     assert (
-        public_client.get("/api/v1/townlight_parks/registration-assistance/example").status_code
+        public_client.get(
+            "/api/v1/townlight_parks/registration-assistance/example",
+            headers=STAFF_HEADERS,
+        ).status_code
         == 503
     )
     assert (
-        public_client.get("/api/v1/townlight_parks/maintenance-triage/example").status_code
+        public_client.get(
+            "/api/v1/townlight_parks/maintenance-triage/example",
+            headers=STAFF_HEADERS,
+        ).status_code
         == 503
     )
 
@@ -323,7 +347,9 @@ def test_public_rate_limit_and_health_exemption() -> None:
 
     # Persisted parks workpaper routes are not subject to the public bucket.
     registration = client.post(
-        "/api/v1/townlight_parks/registration-assistance", json=REGISTRATION_PAYLOAD
+        "/api/v1/townlight_parks/registration-assistance",
+        headers=STAFF_HEADERS,
+        json=REGISTRATION_PAYLOAD,
     )
     assert registration.status_code == 200
 
@@ -553,6 +579,7 @@ def test_persisted_workpaper_routes_are_human_only_with_database_configured(
             assert assistance_id
             fetched_registration = operator_client.get(
                 f"/api/v1/townlight_parks/registration-assistance/{assistance_id}",
+                headers=STAFF_HEADERS,
             )
             assert fetched_registration.status_code == 200
             assert fetched_registration.json()["program_title"] == "Swim lessons"
@@ -567,6 +594,7 @@ def test_persisted_workpaper_routes_are_human_only_with_database_configured(
             assert triage_id
             fetched_triage = operator_client.get(
                 f"/api/v1/townlight_parks/maintenance-triage/{triage_id}",
+                headers=STAFF_HEADERS,
             )
             assert fetched_triage.status_code == 200
             assert fetched_triage.json()["issue"] == "trash bin full"
@@ -793,3 +821,216 @@ def test_trusted_proxy_isolates_resident_public_rate_limit_buckets() -> None:
     )
     assert second.status_code == 429
     assert second.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_persisted_workpaper_routes_require_staff_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = _client("198.51.100.32")
+    routes = (
+        ("POST", "/api/v1/townlight_parks/registration-assistance", REGISTRATION_PAYLOAD),
+        ("GET", "/api/v1/townlight_parks/registration-assistance/example", None),
+        ("POST", "/api/v1/townlight_parks/maintenance-triage", MAINTENANCE_PAYLOAD),
+        ("GET", "/api/v1/townlight_parks/maintenance-triage/example", None),
+    )
+    for method, path, payload in routes:
+        missing = client.request(method, path, json=payload)
+        assert missing.status_code == 403, (method, path, missing.text)
+        assert missing.json()["detail"]["message"] == "Staff role required."
+        wrong = client.request(
+            method,
+            path,
+            headers={
+                "X-Townlight-Parks-Staff-Key": "wrong-key",
+                "X-Townlight-Parks-Role": "staff",
+            },
+            json=payload,
+        )
+        assert wrong.status_code == 403, (method, path, wrong.text)
+        assert wrong.json()["detail"]["message"] == "Staff API key is missing or invalid."
+
+    saved = client.post(
+        "/api/v1/townlight_parks/registration-assistance",
+        headers=STAFF_HEADERS,
+        json=REGISTRATION_PAYLOAD,
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["assistance_id"] is None
+    missing_db = client.get(
+        "/api/v1/townlight_parks/maintenance-triage/example",
+        headers=STAFF_HEADERS,
+    )
+    assert missing_db.status_code == 503
+    assert "Set TOWNLIGHT_PARKS_WORKPAPER_DB_URL" in missing_db.json()["detail"]["fix"]
+
+    monkeypatch.delenv("TOWNLIGHT_PARKS_STAFF_API_KEY", raising=False)
+    unconfigured = client.post(
+        "/api/v1/townlight_parks/registration-assistance",
+        headers=STAFF_HEADERS,
+        json=REGISTRATION_PAYLOAD,
+    )
+    assert unconfigured.status_code == 503
+    assert "Staff API key auth is not configured." in unconfigured.text
+    assert "TOWNLIGHT_PARKS_STAFF_API_KEY" in unconfigured.text
+
+
+class _UvicornRootPath:
+    """Simulate uvicorn setting scope['path'] = root_path + request path."""
+
+    def __init__(self, target_app: Any, root_path: str) -> None:
+        self.app = target_app
+        self.root_path = root_path
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            scope = dict(scope)
+            scope["root_path"] = self.root_path
+            scope["path"] = self.root_path + scope["path"]
+        await self.app(scope, receive, send)
+
+
+def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> None:
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    client = _client("198.51.100.81")
+    for path in (
+        "/townlight_parks%0A",
+        "/llms.txt%0A",
+        "/api/v1/public/openapi.json%0A",
+    ):
+        response = client.get(path)
+        assert response.status_code == 403, path
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+    for path, payload in PUBLIC_POST_ROUTES.items():
+        response = client.post(path + "%0A", json=payload)
+        assert response.status_code == 403, path
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+
+    limited_client = _client("198.51.100.82")
+    first = limited_client.post(
+        "/api/v1/townlight_parks/policy-answer%0A",
+        json=PUBLIC_POST_ROUTES["/api/v1/townlight_parks/policy-answer"],
+    )
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        limited = limited_client.post(
+            "/api/v1/townlight_parks/policy-answer%0A",
+            json=PUBLIC_POST_ROUTES["/api/v1/townlight_parks/policy-answer"],
+        )
+        assert limited.status_code == 429, limited.text
+        assert limited.json()["error"]["code"] == "public_rate_limited"
+
+    other = _client("198.51.100.83")
+    first_page = other.get("/townlight_parks%0A")
+    assert first_page.status_code in {200, 404}, first_page.text
+    second_page = other.get("/townlight_parks%0A")
+    assert second_page.status_code == 429
+    assert second_page.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() -> None:
+    operator_client = _operator_client()
+    minted = operator_client.post(
+        "/api/v1/agent/tokens",
+        headers=STAFF_HEADERS,
+        json={"name": "trailing-slash-root-agent", "scopes": ["read"]},
+    )
+    assert minted.status_code == 201, minted.text
+    token = minted.json()["bearer_token"]
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"delegated_agents_enabled": True, "public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    prefixed = TestClient(app, client=("198.51.100.84", 50000), root_path="/parks/")
+    for path in (
+        "/parks//townlight_parks",
+        "/parks//llms.txt",
+        "/parks//api/v1/public/openapi.json",
+    ):
+        response = prefixed.get(path)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+    for path, payload in PUBLIC_POST_ROUTES.items():
+        response = prefixed.post("/parks/" + path, json=payload)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    mcp = prefixed.post(
+        "/parks//api/v1/agent/mcp",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+    )
+    assert mcp.status_code == 200, mcp.text
+    assert {tool["name"] for tool in mcp.json()["result"]["tools"]} == {"parks_health"}
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+    limited = TestClient(app, client=("198.51.100.85", 50000), root_path="/parks/")
+    first = limited.post(
+        "/parks//api/v1/townlight_parks/policy-answer",
+        json=PUBLIC_POST_ROUTES["/api/v1/townlight_parks/policy-answer"],
+    )
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        blocked = limited.post(
+            "/parks//api/v1/townlight_parks/policy-answer",
+            json=PUBLIC_POST_ROUTES["/api/v1/townlight_parks/policy-answer"],
+        )
+        assert blocked.status_code == 429, blocked.text
+        assert blocked.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    for index, root_path in enumerate(("parks", "parks/", "//parks")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{88 + index}", 50000))
+        for path in ("/", "/townlight_parks", "/llms.txt", "/api/v1/public/openapi.json"):
+            response = client.get(path)
+            assert response.status_code == 403, (root_path, path, response.text)
+            assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+    for index, root_path in enumerate(("parks", "parks/", "//parks")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{91 + index}", 50000))
+        first = client.get("/townlight_parks")
+        assert first.status_code == 200, (root_path, first.text)
+        second = client.get("/townlight_parks")
+        assert second.status_code == 429, (root_path, second.text)
+        assert second.json()["error"]["code"] == "public_rate_limited"

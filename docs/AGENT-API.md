@@ -3,7 +3,7 @@
 Townlight Parks implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
 
 - **Tagged Windows release `townlight-windows-v1.13.0.3` (`1.13.0.3`):** Level 1. `install-manifest.json` describes the signed `Townlight-Windows-x64-1.13.0.3.msi`, its `SHA256SUMS-Windows-1.13.0.3.txt`, silent installation, headless bootstrap, and the `/health` probe. The Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core 1.3.0.dev4.
-- **Unreleased `main` (Townlight Parks 0.2.0 + Townlight Core 1.3.0.dev5):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
+- **Unreleased `main` (Townlight Parks 0.2.0 + Townlight Core 1.3.0.dev6):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
 
 > **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated operator API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the staff-key contract (`X-Townlight-Parks-Staff-Key` matching `TOWNLIGHT_PARKS_STAFF_API_KEY` plus `X-Townlight-Parks-Role: staff`; unconfigured staff key returns `503`, wrong role or missing/invalid staff key returns `403`). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
 
@@ -25,7 +25,7 @@ Behind a reverse proxy, start the app with uvicorn `--proxy-headers --forwarded-
 
 | Method & Path | Purpose |
 | :--- | :--- |
-| `GET /health` | JSON liveness probe (`{"status":"ok","service":"townlight_parks","version":"0.2.0","townlight_core_version":"1.3.0.dev5"}`); always available |
+| `GET /health` | JSON liveness probe (`{"status":"ok","service":"townlight_parks","version":"0.2.0","townlight_core_version":"1.3.0.dev6"}`); always available |
 | `GET /robots.txt` | Crawler rules with `Content-Signal` matching active policy and `Allow` before `Disallow`; always available |
 | `GET /llms.txt` | Plain-Markdown overview, public routes, operator controls, and human-only gates (`403 public_agents_disabled` when off) |
 | `GET /api/v1/public/openapi.json` | Filtered OpenAPI 3.1 schema containing only public GET routes, with security schemes and requirements stripped (`403` when off) |
@@ -42,11 +42,11 @@ Behind a reverse proxy, start the app with uvicorn `--proxy-headers --forwarded-
 
 The public OpenAPI schema at `/api/v1/public/openapi.json` contains only the GET public routes (`/health`, `/`, `/townlight_parks`); the POST-only public helper routes are documented here and in `/llms.txt` instead.
 
-The persisted parks workpaper routes (`POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`) are excluded from the public OpenAPI schema, the public routes list in `/llms.txt`, `/robots.txt` allow rules, the public-agent OFF switch, and the public rate limit. When `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured, registration-assistance and maintenance-triage POST routes persist records (stateless with `assistance_id`/`triage_id` `null` otherwise, and the two `GET` routes return `503` without persistence). Agent tokens are blocked on all four persisted parks workpaper routes; none of the four routes check for a login.
+The persisted parks workpaper routes (`POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`) are excluded from the public OpenAPI schema, the public routes list in `/llms.txt`, `/robots.txt` allow rules, the public-agent OFF switch, and the public rate limit. When `TOWNLIGHT_PARKS_WORKPAPER_DB_URL` is configured, registration-assistance and maintenance-triage POST routes persist records (stateless with `assistance_id`/`triage_id` `null` otherwise, and the two `GET` routes return `503` without persistence). Agent tokens are blocked on all four persisted parks workpaper routes; all four routes require the `X-Townlight-Parks-Staff-Key` staff key matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff` (503 when the key is not configured, 403 when missing or wrong).
 
 All public routes and discovery share one per-client sliding-window rate limit (`TOWNLIGHT_PARKS_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across `/llms.txt`, `/api/v1/public/openapi.json`, `/`, `/townlight_parks`, and the public parks helper POST routes. Exceeding it returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` and `/robots.txt` are exempt from the public rate limit. The public rate limit is enforced per process in memory; with N server workers, a client can receive up to N times the configured limit.
 
-Turning public agent access off (`public_agents_enabled=false`) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on `/`, `/townlight_parks`, the public parks helper POST routes, `/llms.txt`, and `/api/v1/public/openapi.json`. Because those are shared public routes, this also blocks human visitors on them until public access is turned back on; `/health`, `/robots.txt`, and the persisted parks workpaper routes remain available.
+Turning public agent access off (`public_agents_enabled=false`) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on `/`, `/townlight_parks`, the public parks helper POST routes, `/llms.txt`, and `/api/v1/public/openapi.json`. Because those are shared public routes, this also blocks human visitors on them until public access is turned back on; `/health` and `/robots.txt` remain available, and the persisted parks workpaper routes keep working for authenticated staff presenting the configured staff key.
 
 ## Level 3 Delegated Agent Access (Operator-Controlled, Default Off)
 
@@ -66,7 +66,7 @@ Every authenticated MCP call is recorded in the bounded persisted audit log (`GE
 
 The following routes are blocked for delegated `tl_agent_...` Bearer tokens with `403` (`This operation requires a human operator session.`), even when delegated access is enabled:
 
-- Persisted parks workpaper routes (`POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`): agent tokens are blocked on all four. None of the four routes check for a login.
+- Persisted parks workpaper routes (`POST /api/v1/townlight_parks/registration-assistance`, `GET /api/v1/townlight_parks/registration-assistance/{assistance_id}`, `POST /api/v1/townlight_parks/maintenance-triage`, `GET /api/v1/townlight_parks/maintenance-triage/{triage_id}`): agent tokens are blocked on all four; all four require the `X-Townlight-Parks-Staff-Key` staff key matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff` (503 when the key is not configured, 403 when missing or wrong).
 - Agent Access policy, token, and audit administration (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`); requires the `X-Townlight-Parks-Staff-Key` staff key (`TOWNLIGHT_PARKS_STAFF_API_KEY`) with `X-Townlight-Parks-Role: staff`
 - API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`); agent tokens blocked
 

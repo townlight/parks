@@ -8,8 +8,12 @@ Releases already published keep the license they shipped with (AGPL-3.0-only). N
 
 - Implemented the ForkCommons Agent-Ready Standard v1.0 on unreleased `main` (Level 3): runtime discovery (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and shared per-client public rate limit, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (tool `parks_health`), and a bounded persisted audit log.
 - Added `install-manifest.json` (Level 1 for the signed Windows 1.13.0.3 MSI; unreleased `main` Level 3), `docs/AGENT-API.md`, and `docs/llms.txt`.
-- Added `fastapi>=0.135.0,<1.0.0` and moved the `main` dependency pin to `townlight-core==1.3.0.dev5` (the Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core 1.3.0.dev4).
+- Added `fastapi>=0.135.0,<1.0.0` and moved the `main` dependency pin to `townlight-core==1.3.0.dev6` (the Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core 1.3.0.dev4).
 - Added regression tests in `tests/test_agent_ready.py` and an `agent-manifest` CI job.
+
+### Changed
+
+- Closes pre-existing repository debt: requires the configured staff key (`X-Townlight-Parks-Staff-Key` matching `TOWNLIGHT_PARKS_STAFF_API_KEY` with `X-Townlight-Parks-Role: staff`) on all four persisted parks workpaper routes (`POST`/`GET` registration-assistance and maintenance-triage; 503 when the key is not configured, 403 when missing or wrong), replaces the old `CivicSuite/townlight_parks` link label on the public page with `townlight/parks`, includes the Agent-Ready manifest and docs in the source distribution, refreshes pinned GitHub Actions commit SHAs, and adds trailing-newline and `root_path` regression coverage.
 
 ## [0.2.0] - Unreleased
 

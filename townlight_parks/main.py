@@ -2,7 +2,7 @@
 
 import os
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
@@ -108,7 +108,10 @@ def program_answer(request: ProgramQuestionRequest) -> dict[str, object]:
 
 
 @app.post("/api/v1/townlight_parks/registration-assistance")
-def registration_assistance(request: RegistrationAssistanceRequest) -> dict[str, object]:
+def registration_assistance(
+    request: RegistrationAssistanceRequest,
+    _staff_principal: object = Depends(_require_staff_key),
+) -> dict[str, object]:
     if _workpaper_database_url() is not None:
         return _stored_registration_response(_get_workpaper_repository().create_registration(program=request.program))
     payload = draft_registration_assistance(request.program).__dict__
@@ -116,7 +119,10 @@ def registration_assistance(request: RegistrationAssistanceRequest) -> dict[str,
     return payload
 
 @app.get("/api/v1/townlight_parks/registration-assistance/{assistance_id}")
-def get_registration_assistance(assistance_id: str) -> dict[str, object]:
+def get_registration_assistance(
+    assistance_id: str,
+    _staff_principal: object = Depends(_require_staff_key),
+) -> dict[str, object]:
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Parks workpaper persistence is not configured.","fix":"Set TOWNLIGHT_PARKS_WORKPAPER_DB_URL to retrieve persisted registration assistance."})
     stored = _get_workpaper_repository().get_registration(assistance_id)
@@ -126,7 +132,10 @@ def get_registration_assistance(assistance_id: str) -> dict[str, object]:
 
 
 @app.post("/api/v1/townlight_parks/maintenance-triage")
-def maintenance_triage(request: MaintenanceTriageRequest) -> dict[str, object]:
+def maintenance_triage(
+    request: MaintenanceTriageRequest,
+    _staff_principal: object = Depends(_require_staff_key),
+) -> dict[str, object]:
     if _workpaper_database_url() is not None:
         return _stored_maintenance_response(_get_workpaper_repository().create_maintenance(issue=request.issue, location=request.location))
     payload = triage_maintenance_request(request.issue, request.location).__dict__
@@ -134,7 +143,10 @@ def maintenance_triage(request: MaintenanceTriageRequest) -> dict[str, object]:
     return payload
 
 @app.get("/api/v1/townlight_parks/maintenance-triage/{triage_id}")
-def get_maintenance_triage(triage_id: str) -> dict[str, object]:
+def get_maintenance_triage(
+    triage_id: str,
+    _staff_principal: object = Depends(_require_staff_key),
+) -> dict[str, object]:
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Parks workpaper persistence is not configured.","fix":"Set TOWNLIGHT_PARKS_WORKPAPER_DB_URL to retrieve persisted maintenance triage records."})
     stored = _get_workpaper_repository().get_maintenance(triage_id)

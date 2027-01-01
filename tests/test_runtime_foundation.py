@@ -20,7 +20,7 @@ def test_health_reports_townlight_core_pin():
         "status": "ok",
         "service": "townlight_parks",
         "version": "0.2.0",
-        "townlight_core_version": "1.3.0.dev5",
+        "townlight_core_version": "1.3.0.dev6",
     }
 
 
@@ -28,10 +28,15 @@ def test_public_ui_contains_version_boundaries_and_dependency():
     text = client.get("/townlight_parks").text
     assert "Townlight Parks v0.2.0" in text
     assert "No payments" in text
-    assert "townlight_core==1.3.0.dev5" in text
+    assert "townlight_core==1.3.0.dev6" in text
 
 
-def test_api_endpoints_return_deterministic_payloads():
+def test_api_endpoints_return_deterministic_payloads(monkeypatch):
+    monkeypatch.setenv("TOWNLIGHT_PARKS_STAFF_API_KEY", "test-only-key")
+    staff_headers = {
+        "X-Townlight-Parks-Staff-Key": "test-only-key",
+        "X-Townlight-Parks-Role": "staff",
+    }
     policy = client.post(
         "/api/v1/townlight_parks/policy-answer",
         json={"question": "facility rental"},
@@ -56,6 +61,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     registration = client.post(
         "/api/v1/townlight_parks/registration-assistance",
+        headers=staff_headers,
         json={
             "program": {
                 "title": "Swim lessons",
@@ -69,6 +75,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     triage = client.post(
         "/api/v1/townlight_parks/maintenance-triage",
+        headers=staff_headers,
         json={"issue": "trash bin full", "location": "Oak Park"},
     ).json()
     assert triage["triage_id"] is None
