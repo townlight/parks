@@ -14,7 +14,7 @@ Where behavior depends on hosted providers, the manual describes the intended ve
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
-- Core target on unreleased `main`: `townlight-core==1.3.0.dev6` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
+- Core target on unreleased `main`: `townlight-core==1.3.0.dev7` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 
@@ -112,7 +112,7 @@ Public agent or delegated MCP agent -> Discovery (/robots.txt, /llms.txt, /api/v
 Public agent or delegated MCP agent -> POST /api/v1/agent/mcp (scoped Bearer token, default off)
 Human operator (staff key) -> Agent Access API (policy, tokens, audit) -> Agent Access sidecar (policy, tokens, audit log) -> Public-agent OFF switch and shared rate limit -> Public routes
 Agent Access sidecar -> POST /api/v1/agent/mcp
-Public routes, MCP, and Agent Access controls -> Townlight Core 1.3.0.dev6
+Public routes, MCP, and Agent Access controls -> Townlight Core 1.3.0.dev7
 
 ---
 
