@@ -14,7 +14,7 @@ Where behavior depends on hosted providers, the manual describes the intended ve
 
 - Package: `townlight-parks==0.2.0`
 - Import: `townlight_parks`
-- Core target on unreleased `main`: `townlight-core==1.3.0.dev6` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
+- Core target on unreleased `main`: `townlight-core==1.3.0.dev7` (the signed Windows 1.13.0.3 MSI ships Townlight Parks 0.2.0 with Townlight Core `1.3.0.dev4`)
 - Target platform: Windows, Python `>=3.11`
 - Database schema: `townlight_parks` (production bootstrap `False`; explicit migrations only)
 
@@ -120,7 +120,7 @@ flowchart LR
   Sidecar --> Gate["Public-agent OFF switch and shared rate limit"]
   Gate --> Public
   Sidecar --> MCP
-  Public --> Core["Townlight Core 1.3.0.dev6"]
+  Public --> Core["Townlight Core 1.3.0.dev7"]
   MCP --> Core
   Controls --> Core
 ```
